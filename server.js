@@ -168,3 +168,4 @@ app.get('/api/admin/logs', auth, admin, (_q, res) => res.json(db.prepare('SELECT
 app.get('/api/health', (_q, res) => res.json({ ok: true }));
 app.use((err, _q, res, _n) => { console.error(err); res.status(500).json({ error: 'Server error' }); });
 app.listen(PORT, () => console.log(`ScriptVani API :${PORT}`));
+                          
