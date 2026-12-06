@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ScriptVani – AI Video Studio</title>
+<style>
+:root{--red:#e11d2e;--red2:#ff4d4d;--bd:#5a1219;--card:linear-gradient(145deg,#1d0a0f,#0d0709)}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,sans-serif;color:#f3e9ea;background:radial-gradient(circle at 70% 0,#3a0a12 0,#120508 40%,#060608 100%) fixed;min-height:100vh}
+.hide{display:none!important}
+.glow{background:var(--card);border:1px solid var(--bd);border-radius:14px;box-shadow:0 0 18px rgba(225,29,46,.22),inset 0 0 20px rgba(225,29,46,.05)}
+input,select,textarea,button{font:inherit;color:#f3e9ea;width:100%;padding:11px;margin:5px 0;border-radius:10px;border:1px solid #4a1118;background:#0b0507}
+button{background:linear-gradient(90deg,#c4111f,#ff3b3b);border:0;font-weight:700;cursor:pointer;box-shadow:0 0 12px rgba(225,29,46,.5)}
+button.alt{background:#1d0a0f;border:1px solid var(--bd);box-shadow:none}button:disabled{opacity:.5}
+.logo{display:flex;align-items:center;gap:10px;font-size:24px;font-weight:800}.logo b{color:var(--red2)}
+.logo i{width:34px;height:34px;background:linear-gradient(135deg,#ff4d4d,#a30d18);clip-path:polygon(15% 5%,95% 50%,15% 95%);filter:drop-shadow(0 0 8px #e11d2e)}
+#auth{max-width:380px;margin:12vh auto;padding:22px}
+#app{display:flex}
+aside{width:230px;min-height:100vh;padding:16px 10px;border-right:1px solid var(--bd);background:rgba(10,4,6,.7);position:sticky;top:0;height:100vh;overflow:auto}
+aside .logo{margin:0 6px 18px}
+.nav{display:flex;gap:10px;align-items:center;padding:11px 12px;margin:3px 0;border-radius:10px;cursor:pointer;font-size:14px}
+.nav:hover,.nav.on{background:linear-gradient(90deg,#c4111f,#6b0b14);box-shadow:0 0 12px rgba(225,29,46,.4)}
+.wrap{flex:1;padding:14px;min-width:0;max-width:1200px}
+.top{display:flex;gap:10px;align-items:center;margin-bottom:14px}.top input{margin:0;flex:1}.top button{width:auto;margin:0}
+#menu{display:none;padding:9px 13px}
+.pill{white-space:nowrap;padding:9px 14px;border-radius:99px;border:1px solid var(--bd);background:#1d0a0f;font-weight:700;color:#ffd34d}
+.av{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#ff4d4d,#a30d18);display:grid;place-items:center;font-weight:800;flex:none}
+.hero{padding:26px 22px;margin-bottom:18px;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;right:-40px;top:-40px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,rgba(255,60,60,.55),transparent 65%)}
+.hero h2{margin:0;font-size:34px}.hero h2 b{color:var(--red2)}.hero p{color:#caa;max-width:430px}.hero button{width:auto;padding:11px 22px;position:relative;z-index:1}
+h3{margin:4px 0 12px}
+.tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-bottom:18px}
+.tool{padding:14px;display:flex;gap:12px;align-items:center;cursor:pointer;position:relative}.tool:hover{box-shadow:0 0 26px rgba(255,60,60,.5)}
+.tool .ic{font-size:28px}.tool small{color:#b99;display:block}.soon{position:absolute;right:8px;top:6px;font-size:10px;background:#3a0a12;padding:2px 7px;border-radius:99px;color:#ffb3b3}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-bottom:18px}.grid>div{padding:16px}
+.job{border-top:1px solid #3a0f15;padding:10px 0;font-size:14px}.job video{width:100%;border-radius:10px;margin-top:6px}
+.ring{width:110px;height:110px;border-radius:50%;display:grid;place-items:center;margin:6px auto;background:conic-gradient(var(--red2) calc(var(--p)*1%),#2a0d12 0)}
+.ring span{width:84px;height:84px;border-radius:50%;background:#12070a;display:grid;place-items:center;font-weight:800;font-size:20px}
+.qa{display:grid;grid-template-columns:1fr 1fr;gap:8px}.qa button{margin:0}
+.row{display:flex;gap:8px}.row>*{flex:1}small,.mut{color:#b99}.msg{color:#ffd34d;font-size:14px;min-height:18px}
+.prem{background:linear-gradient(145deg,#3a1d05,#150a05);border-color:#8a5a14}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1d0a0f;border:1px solid var(--red);padding:10px 18px;border-radius:99px;z-index:9}
+@media(max-width:800px){aside{position:fixed;left:-250px;z-index:5;transition:.25s;background:#0b0507}aside.open{left:0}#menu{display:block}.hero h2{font-size:26px}}
+</style>
+</head>
+<body>
+<div id="auth" class="glow">
+  <div class="logo"><i></i>Script<b>Vani</b></div>
+  <p class="mut">Create • Edit • Automate • Innovate</p>
+  <input id="email" type="email" placeholder="ईमेल" autocomplete="email">
+  <input id="pass" type="password" placeholder="पासवर्ड (कम से कम 8 अक्षर)" autocomplete="current-password">
+  <div class="row"><button id="bl" type="button">Login</button><button id="br" class="alt" type="button">Register</button></div>
+  <div class="msg" id="amsg" style="margin-top:8px"></div>
+  <small id="ver" style="color:#7c6">v3: JS लोड नहीं हुआ</small>
+</div>
+
+<div id="app" class="hide">
+<aside id="side">
+  <div class="logo"><i></i>Script<b>Vani</b></div>
+  <div class="nav on" onclick="go('top')">🏠 Dashboard</div>
+  <div class="nav" onclick="go('gen')">🎬 AI Video Generator</div>
+  <div class="nav" onclick="soon()">✂️ Video Editing Studio</div>
+  <div class="nav" onclick="soon()">🪄 Video Restoration</div>
+  <div class="nav" onclick="soon()">🖼️ Image Studio</div>
+  <div class="nav" onclick="soon()">🎧 Audio &amp; Voice</div>
+  <div class="nav" onclick="soon()">🤖 AI Automation</div>
+  <div class="nav" onclick="soon()">💬 AI Assistant</div>
+  <div class="nav" onclick="soon()">▶️ YouTube Tools</div>
+  <div class="nav" onclick="go('projects')">☁️ My Projects</div>
+  <div class="nav hide" id="navAdmin" onclick="go('admin')">🛡️ Admin Panel</div>
+  <div class="nav" onclick="logout()">🚪 Logout</div>
+</aside>
+<div class="wrap" id="top">
+  <div class="top">
+    <button id="menu" class="alt" onclick="document.getElementById('side').classList.toggle('open')">☰</button>
+    <input id="search" placeholder="कुछ भी लिखिए... (जैसे: एक जंगल का सीन) और Enter दबाइए" onkeydown="if(event.key==='Enter')fromSearch()">
+    <span class="pill" id="credits">💎 0</span><div class="av" id="av">U</div>
+  </div>
+  <div class="hero glow">
+    <p class="mut" style="margin:0">Welcome to</p>
+    <h2>Script<b>Vani</b></h2>
+    <p><b>Your Complete AI Video &amp; Automation Studio</b><br>अपने आइडिया को वीडियो में बदलिए।</p>
+    <button onclick="go('gen')">🚀 Start Creating Now</button>
+  </div>
+  <h3>⭐ Explore Our Powerful Tools</h3>
+  <div class="tools" id="tools"></div>
+
+  <div class="glow" id="gen" style="padding:16px;margin-bottom:18px">
+    <h3>🎬 वीडियो बनाइए</h3>
+    <select id="type" onchange="toggleImg()"><option value="text_to_video">Text to Video</option><option value="image_to_video">Image to Video</option></select>
+    <textarea id="prompt" rows="4" maxlength="2000" placeholder="अपना सीन/स्क्रिप्ट लिखिए..."></textarea>
+    <input id="img" class="hide" placeholder="Image URL (https://...)">
+    <div class="row"><select id="sec"><option>5</option><option>10</option></select><select id="ratio"><option>16:9</option><option>9:16</option><option>1:1</option></select></div>
+    <small id="est"></small>
+    <div class="row"><button class="alt" onclick="estimate()">लागत देखें</button><button id="go" onclick="generate()">Generate</button></div>
+    <div class="msg" id="msg"></div>
+  </div>
+
+  <div class="grid">
+    <div class="glow" id="projects"><h3>Your Recent Projects</h3><div id="jobs"><small>अभी कोई वीडियो नहीं</small></div></div>
+    <div class="glow"><h3>Quick Actions</h3><div class="qa">
+      <button onclick="go('gen')">➕ New Project</button><button class="alt" onclick="soon()">⬆️ Upload File</button>
+      <button class="alt" onclick="soon()">✍️ AI Script Writer</button><button class="alt" onclick="soon()">🔄 Convert Video</button></div></div>
+    <div class="glow"><h3>Usage Overview</h3><div class="ring" id="ring" style="--p:0"><span id="rp">0%</span></div>
+      <p class="mut" style="text-align:center;margin:4px 0">Videos completed</p>
+      <p>💎 Credits left: <b id="cl">0</b></p><p>🎞️ Total videos: <b id="tv">0</b></p></div>
+    <div class="glow prem"><h3>👑 Go Premium</h3><p class="mut">ScriptVani की पूरी ताकत अनलॉक कीजिए।</p><button onclick="toast('पेमेंट जल्द आ रहा है')">Upgrade Now</button></div>
+  </div>
+
+  <div id="admin" class="glow hide" style="padding:16px;margin-bottom:30px"><h3>🛡️ Admin Panel</h3><div id="feat"></div><h4>Users</h4><div id="users"></div></div>
+</div>
+</div>
+<div id="toast" class="hide"></div>
+<script>
+const $=id=>document.getElementById(id);
+$('ver').textContent='v3 ✔ JS चल रहा है';
+window.addEventListener('error',e=>{$('amsg').textContent='JS error: '+e.message});
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let token=null,me=null,timer=null;
+try{token=localStorage.getItem('sv_token')}catch{}
+const TOOLS=[['🎬','Script to Video','Turn scripts into videos','text_to_video'],['Aa','Text to Video','Create videos from text','text_to_video'],['🖼️','Image to Video','Animate your images','image_to_video'],
+['🪄','AI Video Editor','Edit like a pro'],['✨','Video Restoration','Enhance old videos'],['🎙️','AI Voice & Music','Generate natural voices'],['🧸','AI Animation','2D, 3D & more'],
+['🤖','Phone Automation','Control your apps'],['🎨','AI Image Generator','Create stunning images'],['▶️','YouTube Tools','Grow your channel']];
+$('tools').innerHTML=TOOLS.map((t,i)=>`<div class="tool glow" onclick="tool(${i})"><div class="ic">${t[0]}</div><div><b>${t[1]}</b><small>${t[2]}</small></div>${t[3]?'':'<span class="soon">Coming soon</span>'}</div>`).join('');
+function tool(i){const t=TOOLS[i];if(!t[3])return soon();$('type').value=t[3];toggleImg();go('gen')}
+function toast(t){const e=$('toast');e.textContent=t;e.classList.remove('hide');setTimeout(()=>e.classList.add('hide'),2200)}
+function soon(){toast('यह फीचर जल्द आ रहा है 🚧')}
+function go(id){$('side').classList.remove('open');$(id).scrollIntoView({behavior:'smooth'})}
+function fromSearch(){const v=$('search').value.trim();if(!v)return;$('prompt').value=v;go('gen')}
+async function api(path,opts={}){
+  const r=await fetch('/api'+path,{...opts,headers:{'Content-Type':'application/json',...(token&&{Authorization:'Bearer '+token})},body:opts.body?JSON.stringify(opts.body):undefined});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok)throw Object.assign(new Error(d.error||'Error'),{status:r.status});
+  return d;
+}
+function say(t){$('msg').textContent=t||''}
+async function doAuth(kind){
+  const m=$('amsg');m.textContent='';
+  const email=$('email').value.trim(),password=$('pass').value;
+  if(!email||password.length<8){m.textContent='सही ईमेल और कम से कम 8 अक्षर का पासवर्ड डालिए';return}
+  m.textContent='कृपया रुकिए... (सर्वर सोया हो तो 1 मिनट तक लग सकता है)';
+  document.querySelectorAll('#auth button').forEach(b=>b.disabled=true);
+  try{const d=await api('/auth/'+kind,{method:'POST',body:{email,password}});
+    token=d.token;try{localStorage.setItem('sv_token',token)}catch{}m.textContent='';await boot();}
+  catch(e){m.textContent='❌ '+(e.message||'कुछ गड़बड़ हुई')}
+  document.querySelectorAll('#auth button').forEach(b=>b.disabled=false);
+}
+function logout(){try{localStorage.removeItem('sv_token')}catch{}token=null;clearInterval(timer);$('app').classList.add('hide');$('auth').classList.remove('hide')}
+function toggleImg(){$('img').classList.toggle('hide',$('type').value!=='image_to_video')}
+function setCredits(){$('credits').textContent='💎 '+me.credits;$('cl').textContent=me.credits}
+async function boot(){
+  if(!token)return;
+  try{me=await api('/me')}catch{return logout()}
+  $('auth').classList.add('hide');$('app').classList.remove('hide');
+  $('av').textContent=(me.email[0]||'U').toUpperCase();setCredits();
+  loadJobs();clearInterval(timer);timer=setInterval(loadJobs,6000);
+  if(me.role==='admin')loadAdmin();
+}
+async function estimate(){try{const d=await api('/estimate',{method:'POST',body:{type:$('type').value,seconds:+$('sec').value}});$('est').textContent='अनुमानित लागत: '+d.credits+' credits'}catch(e){say(e.message)}}
+async function generate(){
+  say('');$('go').disabled=true;
+  try{const d=await api('/videos',{method:'POST',body:{type:$('type').value,prompt:$('prompt').value,imageUrl:$('img').value,seconds:+$('sec').value,aspectRatio:$('ratio').value}});
+    say('शुरू हो गया! '+d.cost+' credits लगे।');me=await api('/me');setCredits();loadJobs();}catch(e){say(e.message)}
+  $('go').disabled=false;
+}
+async function loadJobs(){
+  try{
+    const jobs=await api('/videos');let busy=false;
+    for(const j of jobs){if(j.status==='processing'){busy=true;try{const s=await api('/videos/'+j.id);j.status=s.status;j.result_url=s.resultUrl}catch{}}}
+    $('jobs').innerHTML=jobs.length?jobs.map(j=>`<div class="job"><b>#${j.id}</b> ${esc(j.type)} · <i>${esc(j.status)}</i><br>${esc((j.prompt||'').slice(0,70))}${j.status==='done'&&/^https:\/\//.test(j.result_url||'')?`<video controls src="${esc(j.result_url)}"></video><a style="color:#ff8a8a" href="${esc(j.result_url)}" target="_blank" rel="noopener">Download</a>`:''}</div>`).join(''):'<small>अभी कोई वीडियो नहीं</small>';
+    const done=jobs.filter(j=>j.status==='done').length;$('tv').textContent=jobs.length;
+    const p=jobs.length?Math.round(done*100/jobs.length):0;$('ring').style.setProperty('--p',p);$('rp').textContent=p+'%';
+    if(!busy){me=await api('/me');setCredits()}
+  }catch(e){if(e.status===401)logout()}
+}
+async function loadAdmin(){
+  $('admin').classList.remove('hide');$('navAdmin').classList.remove('hide');
+  const f=await api('/features');
+  $('feat').innerHTML=Object.entries(f).map(([k,v])=>`<label style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="checkbox" style="width:auto;margin:0" ${v?'checked':''} onchange="setFeat('${esc(k)}',this.checked)"> ${esc(k)}</label>`).join('');
+  const u=await api('/admin/users');
+  $('users').innerHTML=u.map(x=>`<div class="job">${esc(x.email)} · ${esc(x.role)} · <b>${x.credits}</b> cr${x.banned?' · BANNED':''}<div class="row"><button class="alt" onclick="addCr(${x.id})">+ Credits</button><button class="alt" onclick="ban(${x.id},${x.banned?0:1})">${x.banned?'Unban':'Ban'}</button></div></div>`).join('');
+}
+async function setFeat(k,v){await api('/admin/features/'+encodeURIComponent(k),{method:'PUT',body:{enabled:v}})}
+async function addCr(id){const a=prompt('कितने credits जोड़ें? (घटाने के लिए - लगाएँ)');if(a===null)return;await api('/admin/users/'+id+'/credits',{method:'POST',body:{amount:a}});loadAdmin()}
+async function ban(id,b){await api('/admin/users/'+id+'/ban',{method:'POST',body:{banned:!!b}});loadAdmin()}
+$('bl').addEventListener('click',()=>doAuth('login'));
+$('br').addEventListener('click',()=>doAuth('register'));
+$('pass').addEventListener('keydown',e=>{if(e.key==='Enter')doAuth('login')});
+boot();
+</script>
+</body>
+</html>
