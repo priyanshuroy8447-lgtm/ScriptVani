@@ -33,7 +33,15 @@ const log = (uid, action, detail = '') => db.prepare('INSERT INTO logs(user_id,a
 
 const app = express();
 app.set('trust proxy', 1); // Render/Railway proxy के पीछे सही IP के लिए
-app.use(helmet());
+app.use(helmet({ contentSecurityPolicy: { directives: {
+  defaultSrc: ["'self'"],
+  scriptSrc: ["'self'", "'unsafe-inline'"],
+  scriptSrcAttr: ["'unsafe-inline'"],
+  styleSrc: ["'self'", "'unsafe-inline'"],
+  imgSrc: ["'self'", 'data:', 'https:'],
+  mediaSrc: ["'self'", 'https:'],
+  connectSrc: ["'self'"],
+} } }));
 app.use(cors({ origin: CORS_ORIGIN }));
 app.use(express.json({ limit: '2mb' }));
 app.use(express.static(require('path').join(__dirname, 'public')));
@@ -169,3 +177,4 @@ app.get('/api/admin/logs', auth, admin, (_q, res) => res.json(db.prepare('SELECT
 app.get('/api/health', (_q, res) => res.json({ ok: true }));
 app.use((err, _q, res, _n) => { console.error(err); res.status(500).json({ error: 'Server error' }); });
 app.listen(PORT, () => console.log(`ScriptVani API :${PORT}`));
+        
